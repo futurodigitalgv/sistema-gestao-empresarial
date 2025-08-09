@@ -1,0 +1,74 @@
+# Comandos para testar emissão de NFe na VPS
+
+# 1. Conectar na VPS
+ssh root@31.97.245.161
+
+# 2. Navegar para o diretório
+cd /var/www/microservico-nfe
+
+# 3. Verificar se o certificado existe
+ls -la storage/certificados/
+
+# 4. Executar teste de emissão
+php teste-emissao-vps.php
+
+# 5. Verificar logs em tempo real
+tail -f storage/logs/laravel.log
+
+# 6. Testar API via curl
+curl -X POST http://31.97.245.161/api/emitir-nfe \
+  -H "Content-Type: application/json" \
+  -d '{
+    "venda_id": 999,
+    "id": 999,
+    "numero_venda": 999,
+    "cnpj": "56251644000107",
+    "razao_social": "Davy Perereira Andrade",
+    "nome_fantasia": "Futuro Digital Solução em Celulares",
+    "inscricao_estadual": "49594850000",
+    "inscricao_municipal": "",
+    "cnae": "4751201",
+    "telefone": "31999999999",
+    "endereco": {
+        "logradouro": "Rua Teste",
+        "numero": "123",
+        "complemento": "",
+        "bairro": "Centro",
+        "municipio": "Belo Horizonte",
+        "uf": "MG",
+        "cep": "30110000",
+        "pais": "Brasil",
+        "codigo_ibge": "3106200"
+    },
+    "cliente": {
+        "nome": "Cliente Teste",
+        "cpf_cnpj": "11627976655",
+        "endereco": "Rua Cliente",
+        "numero": "456",
+        "complemento": "",
+        "bairro": "Bairro Cliente",
+        "cidade": "Belo Horizonte",
+        "estado": "MG",
+        "cep": "30120000",
+        "telefone": "31988888888",
+        "email": "cliente@teste.com"
+    },
+    "itens": [
+        {
+            "produto_id": 1,
+            "nome": "Produto Teste",
+            "quantidade": 1,
+            "preco_unitario": 20.00,
+            "subtotal": 20.00,
+            "ncm": "85171200",
+            "cfop": "5102",
+            "unidade": "UN"
+        }
+    ],
+    "valor_total": 20.00,
+    "desconto_valor": 0.00,
+    "tipo_pagamento": "Dinheiro"
+  }'
+
+# 7. Verificar se arquivos foram gerados
+ls -la storage/app/nfe/ 

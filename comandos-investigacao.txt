@@ -1,0 +1,55 @@
+# Comandos para investigar a biblioteca NFePHP na VPS
+
+# 1. Conectar na VPS
+ssh root@31.97.245.161
+
+# 2. Navegar para o diretório
+cd /var/www/microservico-nfe
+
+# 3. Investigar estrutura da biblioteca
+php -r "
+require_once 'vendor/autoload.php';
+
+echo \"=== Investigando Biblioteca NFePHP ===\n\n\";
+
+// Verificar todas as classes NFePHP disponíveis
+echo \"1. Verificando classes NFePHP disponíveis:\n\";
+\$classes = get_declared_classes();
+\$nfephpClasses = array_filter(\$classes, function(\$class) {
+    return strpos(\$class, 'NFePHP') === 0;
+});
+
+foreach (\$nfephpClasses as \$class) {
+    echo \"✅ {\$class}\n\";
+}
+
+echo \"\n2. Procurando por classes relacionadas a DANFE:\n\";
+\$danfeClasses = array_filter(\$nfephpClasses, function(\$class) {
+    return stripos(\$class, 'danfe') !== false || stripos(\$class, 'pdf') !== false;
+});
+
+foreach (\$danfeClasses as \$class) {
+    echo \"🔍 {\$class}\n\";
+}
+
+echo \"\n3. Verificando estrutura de diretórios:\n\";
+\$vendorPath = 'vendor/nfephp-org/sped-nfe/src';
+if (is_dir(\$vendorPath)) {
+    \$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(\$vendorPath));
+    foreach (\$iterator as \$file) {
+        if (\$file->isFile() && \$file->getExtension() === 'php') {
+            \$relativePath = str_replace(\$vendorPath . '/', '', \$file->getPathname());
+            echo \"📄 {\$relativePath}\n\";
+        }
+    }
+}
+"
+
+# 4. Verificar se existe biblioteca de PDF separada
+composer show | grep -i pdf
+
+# 5. Verificar se existe biblioteca de DANFE separada
+composer show | grep -i danfe
+
+# 6. Verificar documentação da biblioteca
+ls -la vendor/nfephp-org/sped-nfe/ 

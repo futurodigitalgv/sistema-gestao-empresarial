@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste DANFE</title>
+</head>
+<body>
+    <h1>Teste de Acesso ao DANFE</h1>
+    
+    <p>Testando acesso ao DANFE da venda 20:</p>
+    
+    <button onclick="testarDanfe()">Testar DANFE</button>
+    
+    <div id="resultado"></div>
+    
+    <script>
+        function testarDanfe() {
+            const vendaId = 20;
+            const microservicoUrl = 'http://31.97.245.161';
+            const danfeUrl = microservicoUrl + '/api/nfe/danfe/' + vendaId;
+            
+            console.log('Testando URL:', danfeUrl);
+            
+            // Tentar abrir o DANFE
+            const danfeWindow = window.open(danfeUrl, '_blank');
+            
+            if (danfeWindow) {
+                document.getElementById('resultado').innerHTML = '<p style="color: green;">DANFE aberto com sucesso!</p>';
+            } else {
+                document.getElementById('resultado').innerHTML = '<p style="color: red;">Erro ao abrir DANFE - popup bloqueado?</p>';
+                // Tentar abrir na mesma janela
+                window.location.href = danfeUrl;
+            }
+        }
+    </script>
+</body>
+</html> 

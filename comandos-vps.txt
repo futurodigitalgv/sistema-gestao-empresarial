@@ -1,0 +1,48 @@
+# Comandos para executar na VPS (31.97.245.161)
+
+# 1. Conectar na VPS
+ssh root@31.97.245.161
+
+# 2. Navegar para o diretório
+cd /var/www/microservico-nfe
+
+# 3. Configurar Composer para superusuário
+export COMPOSER_ALLOW_SUPERUSER=1
+
+# 4. Remover versões antigas
+composer remove nfephp-org/nfephp --no-interaction
+composer remove nfephp-org/sped-nfe --no-interaction
+
+# 5. Limpar cache
+composer clear-cache
+
+# 6. Instalar versão 5.x estável
+composer require nfephp-org/sped-nfe:^5.0 --no-interaction
+
+# 7. Verificar instalação
+composer show nfephp-org/sped-nfe
+
+# 8. Limpar cache do Laravel
+php artisan config:clear
+php artisan cache:clear
+
+# 9. Verificar classes disponíveis
+php -r "
+require_once 'vendor/autoload.php';
+\$classes = ['NFePHP\Common\Certificate', 'NFePHP\NFe\Tools', 'NFePHP\NFe\Make', 'NFePHP\NFe\Danfe\DanfeNFe'];
+echo \"Classes NFePHP disponíveis:\n\";
+foreach (\$classes as \$classe) {
+    echo (class_exists(\$classe) ? '✅' : '❌') . ' ' . \$classe . \"\n\";
+}
+"
+
+# 10. Ajustar permissões
+chown -R www-data:www-data /var/www/microservico-nfe
+chmod -R 755 /var/www/microservico-nfe
+chmod -R 775 /var/www/microservico-nfe/storage
+
+# 11. Testar API
+curl http://31.97.245.161/api/test-nfephp
+
+# 12. Verificar logs
+tail -f /var/www/microservico-nfe/storage/logs/laravel.log 

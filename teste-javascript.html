@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste JavaScript</title>
+    <meta name="csrf-token" content="test-token">
+</head>
+<body>
+    <h1>Teste de JavaScript</h1>
+    
+    <form action="/ordens/14/concluir" method="POST" class="form-concluir">
+        <input type="hidden" name="_token" value="test-token">
+        <button type="submit" class="btn-concluir" data-ordem-id="14">Concluir</button>
+    </form>
+    
+    <script>
+        console.log('JavaScript carregado!');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM carregado!');
+            
+            // Interceptar envio do formulário de conclusão
+            document.querySelectorAll('.form-concluir').forEach(function(form) {
+                console.log('Formulário encontrado:', form.action);
+                
+                form.addEventListener('submit', function(e) {
+                    console.log('Formulário submetido!');
+                    e.preventDefault();
+                    
+                    const button = form.querySelector('.btn-concluir');
+                    const ordemId = button.getAttribute('data-ordem-id');
+                    
+                    console.log('Ordem ID:', ordemId);
+                    
+                    // Desabilitar botão para evitar múltiplos cliques
+                    button.disabled = true;
+                    button.textContent = 'Processando...';
+                    
+                    console.log('Fazendo requisição AJAX...');
+                    
+                    // Fazer requisição AJAX
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: new FormData(form)
+                    })
+                    .then(response => {
+                        console.log('Resposta recebida:', response.status, response.statusText);
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Dados recebidos:', data);
+                        console.log('NFe temporária:', data.nfe_temporaria);
+                        console.log('NFe emitida:', data.nfe_emitida);
+                        console.log('Ordem ID:', data.ordem_id);
+                        
+                        if (data.success) {
+                            // Exibir mensagem de sucesso
+                            const alertDiv = document.createElement('div');
+                            alertDiv.className = 'alert alert-success';
+                            alertDiv.style.cssText = 'z-index:9999; position:fixed; top:20px; left:50%; transform:translateX(-50%);';
+                            alertDiv.textContent = data.message;
+                            document.body.insertAdjacentElement('afterbegin', alertDiv);
+                            
+                            // Se NFe foi emitida, fazer download automático
+                            if (data.nfe_emitida && data.ordem_id) {
+                                console.log('NFe emitida, iniciando download automático...');
+                                console.log('NFe temporária:', data.nfe_temporaria);
+                                
+                                // Função para baixar arquivo
+                                function downloadFile(url, filename) {
+                                    console.log('Baixando:', filename, 'de:', url);
+                                    
+                                    fetch(url)
+                                        .then(response => {
+                                            if (response.ok) {
+                                                return response.blob();
+                                            } else {
+                                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                                            }
+                                        })
+                                        .then(blob => {
+                                            const url = window.URL.createObjectURL(blob);
+                                            const a = document.createElement('a');
+                                            a.style.display = 'none';
+                                            a.href = url;
+                                            a.download = filename;
+                                            document.body.appendChild(a);
+                                            a.click();
+                                            window.URL.revokeObjectURL(url);
+                                            document.body.removeChild(a);
+                                            console.log('✅ Download concluído:', filename);
+                                        })
+                                        .catch(error => {
+                                            console.error('❌ Erro ao baixar', filename, ':', error);
+                                            alert(`Erro ao baixar ${filename}: ${error.message}`);
+                                        });
+                                }
+                                
+                                // Download do PDF
+                                setTimeout(() => {
+                                    const pdfUrl = `/nfe/pdf/${data.ordem_id}`;
+                                    downloadFile(pdfUrl, `danfe_ordem_${data.ordem_id}.pdf`);
+                                }, 1000);
+                                
+                                // Download do XML
+                                setTimeout(() => {
+                                    const xmlUrl = `/nfe/xml/${data.ordem_id}`;
+                                    downloadFile(xmlUrl, `nfe_ordem_${data.ordem_id}.xml`);
+                                }, 2000);
+                            }
+                            
+                            // Recarregar a página após 3 segundos
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 3000);
+                            
+                        } else {
+                            // Exibir mensagem de erro
+                            const alertDiv = document.createElement('div');
+                            alertDiv.className = 'alert alert-danger';
+                            alertDiv.style.cssText = 'z-index:9999; position:fixed; top:20px; left:50%; transform:translateX(-50%);';
+                            alertDiv.textContent = data.message;
+                            document.body.insertAdjacentElement('afterbegin', alertDiv);
+                            
+                            // Recarregar a página após 3 segundos
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 3000);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro na requisição:', error);
+                        
+                        // Exibir mensagem de erro
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = 'alert alert-danger';
+                        alertDiv.style.cssText = 'z-index:9999; position:fixed; top:20px; left:50%; transform:translateX(-50%);';
+                        alertDiv.textContent = 'Erro ao processar a requisição. Tente novamente.';
+                        document.body.insertAdjacentElement('afterbegin', alertDiv);
+                        
+                        // Reabilitar botão
+                        button.disabled = false;
+                        button.textContent = 'Concluir';
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

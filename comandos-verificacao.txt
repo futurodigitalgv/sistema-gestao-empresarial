@@ -1,0 +1,43 @@
+# Comandos para verificar classes DANFE na VPS
+
+# 1. Conectar na VPS
+ssh root@31.97.245.161
+
+# 2. Navegar para o diretório
+cd /var/www/microservico-nfe
+
+# 3. Verificar classes DANFE disponíveis
+php -r "
+require_once 'vendor/autoload.php';
+
+\$classes = [
+    'NFePHP\NFe\Danfe',
+    'NFePHP\NFe\Danfe\Danfe',
+    'NFePHP\NFe\Danfe\DanfeNFe',
+    'NFePHP\NFe\Danfe\DanfeNFCe'
+];
+
+echo \"=== Verificando Classes DANFE ===\n\";
+foreach (\$classes as \$classe) {
+    \$existe = class_exists(\$classe);
+    echo (\$existe ? '✅' : '❌') . ' ' . \$classe . \"\n\";
+    
+    if (\$existe) {
+        echo \"   - Métodos disponíveis:\n\";
+        \$reflection = new ReflectionClass(\$classe);
+        \$methods = \$reflection->getMethods(ReflectionMethod::IS_PUBLIC);
+        foreach (\$methods as \$method) {
+            if (strpos(\$method->getName(), '__') !== 0) {
+                echo \"     • {\$method->getName()}\n\";
+            }
+        }
+        echo \"\n\";
+    }
+}
+"
+
+# 4. Testar API atualizada
+curl http://31.97.245.161/api/test-nfephp
+
+# 5. Verificar logs
+tail -f /var/www/microservico-nfe/storage/logs/laravel.log 
